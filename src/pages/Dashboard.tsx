@@ -1,14 +1,15 @@
 import React, { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { getBoardsAsync, createBoardAsync } from '../store/slices/boardSlice'
-import { RootState, AppDispatch } from '../store'
+import { RootState } from '../store'
 import { LoadingSpinner } from '../components/LoadingSpinner'
-import { Plus, Users } from 'lucide-react'
+import { Plus, Users, Settings } from 'lucide-react'
 
 export const Dashboard: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>()
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
   const { boards, isLoading, error } = useSelector((state: RootState) => state.board)
 
   const [showCreateModal, setShowCreateModal] = React.useState(false)

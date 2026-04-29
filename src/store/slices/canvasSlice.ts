@@ -2,9 +2,9 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { fabric } from 'fabric'
 
 interface CanvasState {
-  fabricCanvas: any | null
-  activeObject: any | null
-  selectedObjects: any[]
+  fabricCanvas: fabric.Canvas | null
+  activeObject: fabric.Object | null
+  selectedObjects: fabric.Object[]
   zoom: number
   pan: { x: number; y: number }
   isDrawing: boolean
@@ -12,7 +12,7 @@ interface CanvasState {
   strokeWidth: number
   strokeColor: string
   fillColor: string
-  history: any[]
+  history: fabric.Canvas[][][]
   historyStep: number
   isDirty: boolean
 }
@@ -67,7 +67,7 @@ export const canvasSlice = createSlice({
     setFillColor: (state, action: PayloadAction<string>) => {
       state.fillColor = action.payload
     },
-    saveToHistory: (state, _action: PayloadAction<void>) => {
+    saveToHistory: (state) => {
       if (state.fabricCanvas) {
         const canvasData = JSON.stringify(state.fabricCanvas.toJSON())
         const newHistory = state.history.slice(0, state.historyStep + 1)
