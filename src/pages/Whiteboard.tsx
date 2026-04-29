@@ -23,7 +23,8 @@ import {
   Download,
   Save,
   Hand,
-  ChevronLeft
+  ChevronLeft,
+  Image as ImageIcon
 } from 'lucide-react'
 
 export const Whiteboard: React.FC = () => {
@@ -32,6 +33,7 @@ export const Whiteboard: React.FC = () => {
   const dispatch = useDispatch()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
   
   const { currentBoard, isLoading, error } = useSelector((state: RootState) => state.board)
@@ -310,7 +312,55 @@ export const Whiteboard: React.FC = () => {
     }
   }, [historyStep, history, dispatch])
 
-  const handleToolSelect = (tool: string) => dispatch(setCurrentTool(tool))
+  const handleToolSelect = (tool: string) => {
+    if (tool === 'image') {
+      fileInputRef.current?.click()
+      return
+    }
+    dispatch(setCurrentTool(tool))
+  }
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !fabricCanvasRef.current) return
+
+    const reader = new FileReader()
+    reader.onload = (f) => {
+      const data = f.target?.result as string
+      fabric.Image.fromURL(data, (img) => {
+        const canvas = fabricCanvasRef.current!
+        
+        // Scale image to reasonable size (max 50% of viewport)
+        const maxDim = Math.min(canvas.width!, canvas.height!) * 0.5
+        const scale = Math.min(maxDim / img.width!, maxDim / img.height!)
+        
+        const center = canvas.getVpCenter()
+        
+        img.set({
+          left: center.x,
+          top: center.y,
+          originX: 'center',
+          originY: 'center',
+          scaleX: scale,
+          scaleY: scale,
+          selectable: true
+        })
+        
+        canvas.add(img)
+        canvas.bringToFront(img)
+        canvas.setActiveObject(img)
+        img.setCoords()
+        canvas.renderAll()
+        
+        // Automatically switch to select tool to allow immediate movement
+        dispatch(setCurrentTool('select'))
+        dispatch(saveToHistory())
+      })
+    }
+    reader.readAsDataURL(file)
+    // Reset input
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
 
   const handleClear = () => {
     if (fabricCanvasRef.current && window.confirm('Clear everything on the board?')) {
@@ -432,6 +482,7 @@ export const Whiteboard: React.FC = () => {
           <ToolBtn id="circle" icon={<CircleIcon size={22} />} active={currentTool === 'circle'} onClick={handleToolSelect} label="Circle" />
           <ToolBtn id="line" icon={<Minus size={22} />} active={currentTool === 'line'} onClick={handleToolSelect} label="Line" />
           <ToolBtn id="text" icon={<Type size={22} />} active={currentTool === 'text'} onClick={handleToolSelect} label="Text" />
+          <ToolBtn id="image" icon={<ImageIcon size={22} />} active={currentTool === 'image'} onClick={handleToolSelect} label="Image" />
           <div className="h-px w-10 bg-gray-50" />
           <ToolBtn id="eraser" icon={<Eraser size={22} />} active={currentTool === 'eraser'} onClick={handleToolSelect} label="Erase" />
           
@@ -445,6 +496,13 @@ export const Whiteboard: React.FC = () => {
         </aside>
 
         <main ref={containerRef} className="flex-1 bg-[#fafafa] relative overflow-hidden">
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*" 
+            onChange={handleImageUpload} 
+          />
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
           <canvas ref={canvasRef} className="cursor-crosshair shadow-2xl" />
           
