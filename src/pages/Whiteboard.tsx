@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { getBoardAsync } from '../store/slices/boardSlice'
 import { setCanvas, setCurrentTool, saveToHistory, undo, redo, setStrokeColor } from '../store/slices/canvasSlice'
-import { RootState } from '../store'
+import { RootState, AppDispatch } from '../store'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { fabric } from 'fabric'
 import { jsPDF } from 'jspdf'
@@ -30,7 +30,7 @@ import {
 export const Whiteboard: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const dispatch = useDispatch()
+  const dispatch = useDispatch<AppDispatch>()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)

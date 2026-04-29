@@ -68,12 +68,12 @@ export const boardService = {
     setStoredBoards(filtered)
   },
 
-  async addCollaborator(boardId: string, collaboratorData: { userId: string; role: any }): Promise<{ board: Board }> {
+  async addCollaborator(boardId: string, _collaboratorData: { userId: string; role: any }): Promise<{ board: Board }> {
     // Mocking collaborator addition
     return this.getBoard(boardId)
   },
 
-  async removeCollaborator(boardId: string, userId: string): Promise<{ board: Board }> {
+  async removeCollaborator(boardId: string, _userId: string): Promise<{ board: Board }> {
     // Mocking collaborator removal
     return this.getBoard(boardId)
   },
