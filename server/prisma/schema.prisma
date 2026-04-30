@@ -1,0 +1,76 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  avatar    String?
+  role      Role     @default(MEMBER)
+  boards    Board[]
+  collaborations Collaborator[]
+  comments  Comment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Board {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  thumbnail   String?
+  elements    Json     @default("[]")
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  collaborators Collaborator[]
+  comments    Comment[]
+  history     BoardHistory[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Collaborator {
+  id      String @id @default(uuid())
+  boardId String
+  userId  String
+  role    AccessRole @default(VIEWER)
+  board   Board  @relation(fields: [boardId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
+
+  @@unique([boardId, userId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  position  Json
+  boardId   String
+  userId    String
+  board     Board    @relation(fields: [boardId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model BoardHistory {
+  id        String   @id @default(uuid())
+  boardId   String
+  elements  Json
+  board     Board    @relation(fields: [boardId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum AccessRole {
+  EDITOR
+  VIEWER
+}

@@ -19,24 +19,21 @@ const initialState: BoardState = {
 export const getBoardsAsync = createAsyncThunk(
   'board/getBoards',
   async () => {
-    const response = await boardService.getBoards()
-    return response.boards
+    return await boardService.getBoards()
   }
 )
 
 export const getBoardAsync = createAsyncThunk(
   'board/getBoard',
   async (boardId: string) => {
-    const response = await boardService.getBoard(boardId)
-    return response.board
+    return await boardService.getBoard(boardId)
   }
 )
 
 export const createBoardAsync = createAsyncThunk(
   'board/createBoard',
   async (boardData: { title: string; description?: string; isPublic?: boolean }) => {
-    const response = await boardService.createBoard(boardData)
-    return response.board
+    return await boardService.createBoard(boardData)
   }
 )
 
